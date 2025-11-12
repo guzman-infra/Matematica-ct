@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matrices en Programación</title>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <h1>Matrices en Programación</h1>
+        <p>
+          Aprende paso a paso qué es una matriz, cómo se declara y por qué su disposición en memoria acelera aplicaciones
+          reales. Cada módulo describe el concepto, muestra el cálculo involucrado y ofrece una vista interactiva para
+          explorar cómo cambian los valores.
+        </p>
+        <div class="hero__cta">
+          <a class="button button--primary" href="#tablero">Explorar tableros</a>
+          <a class="button button--ghost" href="#grafos">Ver grafos</a>
+        </div>
+      </div>
+      <div class="hero__aside">
+        <div class="matrix-grid" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="introduccion">
+        <div class="section__header">
+          <h2>Declaración y acceso</h2>
+          <p>
+            En lenguajes como <span>C++</span>, <span>Java</span> o <span>Python</span>, una matriz <code>A</code> con
+            <em>m</em> filas y <em>n</em> columnas se declara y utiliza de forma directa:
+          </p>
+        </div>
+        <p class="section__body">
+          Una matriz es una tabla rectangular de valores. Cada posición se identifica mediante dos índices:
+          <code>i</code> (fila) y <code>j</code> (columna). Con esta convención, <code>A[1][3]</code> señala el dato de
+          la segunda fila y la cuarta columna, contando desde cero.
+        </p>
+        <div class="code-cards">
+          <article class="code-card">
+            <h3>Declaración</h3>
+            <pre><code>int matriz[m][n];</code></pre>
+            <p class="muted">
+              La primera dimensión (<code>m</code>) define el número de filas; la segunda (<code>n</code>) determina
+              cuántos elementos contiene cada fila.
+            </p>
+          </article>
+          <article class="code-card">
+            <h3>Acceso a elementos</h3>
+            <pre><code>matriz[i][j]; // i = fila, j = columna</code></pre>
+            <p class="muted">
+              En un diseño row-major, los valores <code>matriz[i][0]</code>, <code>matriz[i][1]</code>,
+              <code>matriz[i][2]</code>, etc. se alojan juntos en memoria, lo que reduce saltos al recorrer la fila.
+            </p>
+          </article>
+        </div>
+        <p class="section__body">
+          Su ventaja principal es la <strong>localidad de referencia</strong>: los datos relacionados se almacenan de
+          forma contigua, lo que reduce fallos de caché, permite cargar bloques completos en un solo ciclo y acelera las
+          operaciones vectorizadas.
+        </p>
+        <p class="muted">
+          En la práctica, la mayoría de los lenguajes usan un esquema <strong>row-major</strong> (se recorre primero la
+          fila). Comprender este detalle ayuda a escribir bucles más rápidos, aprovechar SIMD y estructurar los datos
+          para GPUs o librerías científicas.
+        </p>
+        <div class="grid-two">
+          <article class="info-card">
+            <h3>Localidad de referencia</h3>
+            <p>
+              Al recorrer la matriz por filas, los valores vecinos se leen desde direcciones de memoria consecutivas. La
+              caché del procesador aprovecha esa cercanía y evita tener que solicitar datos dispersos una y otra vez.
+            </p>
+            <ul class="feature-list">
+              <li>Menos fallos de caché cuando la matriz se recorre en el mismo orden en que está guardada.</li>
+              <li>Mayor rendimiento en cálculos numéricos que procesan bloques completos.</li>
+              <li>Facilidad para aplicar instrucciones vectoriales (SIMD) sobre valores contiguos.</li>
+            </ul>
+          </article>
+          <article class="info-card">
+            <h3>Operaciones comunes</h3>
+            <p>
+              Esta estructura presenta un marco uniforme para tareas muy diferentes: almacenar píxeles de una imagen,
+              registrar estados de un juego o resolver sistemas de ecuaciones en álgebra lineal.
+            </p>
+            <ul class="feature-list">
+              <li>Aplicación de filtros recorriendo filas o columnas en procesamiento de imágenes.</li>
+              <li>Multiplicaciones y sumas acumuladas en análisis numérico.</li>
+              <li>Transformaciones geométricas y rotaciones en gráficos 2D/3D.</li>
+            </ul>
+          </article>
+          <article class="info-card">
+            <h3>Notación y memoria</h3>
+            <p>
+              La celda <code>A[i][j]</code> combina el índice de fila y el de columna. Dependiendo del lenguaje, los
+              datos se acomodan por filas (row-major) o por columnas (column-major).
+            </p>
+            <ul class="feature-list">
+              <li>
+                <strong>Row-major</strong>: los elementos <code>A[i][*]</code> conviven contiguamente
+                (<em>C/C++/Python</em>).
+              </li>
+              <li>
+                <strong>Column-major</strong>: los elementos <code>A[*][j]</code> son vecinos (<em>Fortran/Julia</em>).
+              </li>
+              <li>El orden de almacenamiento determina el recorrido más eficiente y el tipo de optimización disponible.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--alt" id="tablero">
+        <div class="section__header">
+          <h2>Tableros de Juegos</h2>
+          <p>
+            Representar un tablero como una matriz permite operaciones en tiempo constante para consultar o actualizar
+            casillas, facilita la validación de reglas y habilita recorridos predecibles (horizontal, vertical o
+            diagonal) en la lógica del juego.
+          </p>
+        </div>
+        <div class="demo-card">
+          <div class="demo-card__info">
+            <h3>Ejemplo interactivo</h3>
+            <p>
+              Los controles resaltan patrones clásicos (cruz ortogonal y diagonales) sobre un tablero de 8x8. Cada
+              casilla guarda un valor <code>0</code> (vacía) o <code>1</code> (ocupada), lo que simplifica la lógica del
+              juego en títulos como ajedrez, Sudoku o Buscaminas.
+            </p>
+            <p class="muted">
+              El tablero admite clics sobre cada celda para alternar valores y registrar visitas, activaciones o
+              puntuaciones asociadas a un estado concreto.
+            </p>
+            <ul class="feature-list">
+              <li>Los patrones en cruz modelan la suma de movimientos ortogonales.</li>
+              <li>Las diagonales son claves en juegos como el ajedrez (alfiles) o el Go.</li>
+              <li>La matriz almacena estados, tiempos de visita o puntuaciones de cada casilla.</li>
+            </ul>
+            <div class="control-group">
+              <button class="button button--primary" data-pattern="cruz">Resaltar cruz</button>
+              <button class="button button--secondary" data-pattern="diagonal">Resaltar diagonal</button>
+              <button class="button button--ghost" data-pattern="limpiar">Limpiar</button>
+            </div>
+          </div>
+          <div class="demo-card__visual">
+            <div id="game-board" aria-live="polite"></div>
+            <div class="legend">
+              <span class="legend__title">Interpretación</span>
+              <div class="legend__items">
+                <span class="legend__item">
+                  <span class="legend__key legend__key--active"></span>
+                  <span>Casilla activa (valor 1)</span>
+                </span>
+                <span class="legend__item">
+                  <span class="legend__key legend__key--empty"></span>
+                  <span>Casilla libre (valor 0)</span>
+                </span>
+              </div>
+            </div>
+            <pre class="state-readout" aria-live="polite"><code id="game-board-state"></code></pre>
+          </div>
+        </div>
+        <p class="section__body">
+          El arreglo bidimensional también permite consultar vecinos inmediatos: por ejemplo, mantener
+          <code>matriz[i][j]</code> actualizado con la suma de casillas adyacentes ayuda a validar movimientos o a
+          contar minas sin recorrer todo el tablero.
+        </p>
+      </section>
+
+      <section class="section" id="programacion-dinamica">
+        <div class="section__header">
+          <h2>Programación Dinámica</h2>
+          <p>
+            Guardar resultados parciales evita recomputar subproblemas. Las tablas de memoización y los enfoques
+            bottom-up se apoyan en matrices para almacenar soluciones parciales, medir dependencias y reconstruir la
+            respuesta óptima.
+          </p>
+        </div>
+        <div class="demo-card">
+          <div class="demo-card__visual demo-card__visual--wide">
+            <div id="dp-table"></div>
+          </div>
+          <div class="demo-card__info">
+            <h3>Tabla de Fibonacci</h3>
+            <p>
+              La tabla refleja la construcción bottom-up de Fibonacci: cada posición reutiliza las dos anteriores, con
+              bases iniciales en las celdas 0 y 1.
+            </p>
+            <p class="muted">
+              Esta estrategia reemplaza la recursión exponencial <code>O(2^n)</code> por una rutina lineal
+              <code>O(n)</code>, gracias a que los subproblemas se completan una sola vez y quedan registrados.
+            </p>
+            <div class="control-group">
+              <label for="dp-size">Tamaño de la tabla</label>
+              <input id="dp-size" type="range" min="5" max="12" value="8" />
+              <span id="dp-size-value">8</span>
+            </div>
+            <button class="button button--primary" id="dp-generate">Generar tabla</button>
+          </div>
+        </div>
+        <div class="grid-two">
+          <article class="info-card">
+            <h3>Estrategia bottom-up</h3>
+            <p>
+              Se rellena la tabla iterativamente desde los casos base hasta el objetivo. Es ideal cuando conocemos el
+              orden de dependencias.
+            </p>
+            <ul class="feature-list">
+              <li>Complejidad temporal y espacial previsibles.</li>
+              <li>Permite guardar sólo la última fila/columna cuando la relación de recurrencia lo admite.</li>
+              <li>Fácil de paralelizar si las dependencias están acotadas.</li>
+            </ul>
+          </article>
+          <article class="info-card">
+            <h3>Estrategia top-down</h3>
+            <p>
+              Usa recursión con memoización: sólo se calculan las celdas necesarias y se almacenan para consultas
+              posteriores.
+            </p>
+            <ul class="feature-list">
+              <li>Excelente para podar subproblemas que nunca se visitan.</li>
+              <li>Requiere controlar la profundidad de la pila y las condiciones base.</li>
+              <li>Útil cuando el grafo de subproblemas no es una grilla regular.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="code-cards">
+          <article class="code-card">
+            <h3>Pseudocódigo memoizado</h3>
+            <pre><code>function fib(n):
+  if tabla[n] existe: return tabla[n]
+  if n &lt; 2: tabla[n] = n
+  else: tabla[n] = fib(n-1) + fib(n-2)
+  return tabla[n]</code></pre>
+            <p class="muted">
+              Cada llamada reutiliza resultados previos almacenados en la tabla, reduciendo la complejidad de
+              exponencial a lineal.
+            </p>
+          </article>
+          <article class="code-card">
+            <h3>Análisis de complejidad</h3>
+            <pre><code>T(n) = O(2^n)  // Árbol recursivo sin memoria
+T(n) = O(n)    // Tabla dinámica con reutilización</code></pre>
+            <p class="muted">
+              <code>O(2^n)</code> describe cuántas llamadas recursivas surgen cuando cada cálculo genera dos subcasos
+              nuevos. Al guardar resultados en la tabla, la cantidad de pasos se reduce a <code>O(n)</code>, porque
+              cada índice se completa una única vez.
+            </p>
+          </article>
+        </div>
+        <p class="section__body">
+          La tabla puede almacenar otros metadatos además del valor numérico: origen del subproblema, decisiones tomadas
+          o combinaciones que producen el máximo beneficio. Este registro facilita reconstruir la solución completa una
+          vez rellenos los subcasos.
+        </p>
+      </section>
+
+      <section class="section section--alt" id="grafos">
+        <div class="section__header">
+          <h2>Grafos y Matrices de Adyacencia</h2>
+          <p>
+            Una matriz de adyacencia <code>A</code> simplifica las consultas sobre conexiones entre nodos: ofrece
+            operaciones <code>O(1)</code> para verificar enlaces y se convierte fácilmente en matrices de pesos,
+            distancias o probabilidades para algoritmos de rutas.
+          </p>
+        </div>
+        <div class="grid-two">
+          <article class="info-card">
+            <h3>Ejemplo (no ponderado)</h3>
+            <p>Cuatro nodos con enlaces directos representados como tabla binaria.</p>
+            <table class="matrix-table" aria-label="Matriz de adyacencia no ponderada">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>1</th>
+                  <th>2</th>
+                  <th>3</th>
+                  <th>4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>1</th>
+                  <td>0</td>
+                  <td>1</td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <th>2</th>
+                  <td>1</td>
+                  <td>0</td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <th>3</th>
+                  <td>0</td>
+                  <td>1</td>
+                  <td>0</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <th>4</th>
+                  <td>0</td>
+                  <td>1</td>
+                  <td>1</td>
+                  <td>0</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Consultar si hay un enlace entre dos nodos es tan sencillo como revisar una celda en <code>O(1)</code>.
+            </p>
+            <p class="muted">
+              Las filas representan el nodo de origen y las columnas el destino; las diagonales se reservan para ceros,
+              indicando ausencia de bucles explícitos.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Ejemplo interactivo ponderado</h3>
+            <p>
+              Ajusta el peso de las aristas y observa cómo cambia la matriz de costos. Estas representaciones son base
+              para algoritmos como Dijkstra o Floyd-Warshall.
+            </p>
+            <div id="graph-controls" class="control-group"></div>
+            <div id="graph-canvas" role="img" aria-label="Visualización de grafo"></div>
+            <table class="matrix-table matrix-table--compact">
+              <caption>Matriz de costos</caption>
+              <tbody id="graph-matrix"></tbody>
+            </table>
+            <div class="graph-power">
+              <h4>Caminos de longitud <em>k</em></h4>
+              <div class="control-group control-group--inline">
+                <label for="path-length">Selecciona k</label>
+                <input id="path-length" type="range" min="1" max="5" value="2" />
+                <span class="badge" id="path-length-value">2</span>
+              </div>
+              <p class="muted">
+                El control desplaza el exponente <code>k</code>. Al incrementarlo, la tabla resultante muestra cuántas
+                rutas de esa longitud conectan cada par de ciudades.
+              </p>
+              <table class="matrix-table matrix-table--compact">
+                <caption>Matriz A<sup>k</sup></caption>
+                <tbody id="graph-power-body"></tbody>
+              </table>
+              <p class="muted" id="graph-power-summary"></p>
+            </div>
+          </article>
+        </div>
+        <div class="grid-two">
+          <article class="info-card">
+            <h3>Significado de A y k</h3>
+            <p>
+              <code>A</code> representa la matriz de adyacencia del grafo; su elemento <code>A[i][j]</code> indica si
+              existe un enlace directo (o el costo de ese enlace) entre los nodos <code>i</code> y <code>j</code>. El
+              exponente <code>k</code> define la longitud del camino evaluado: <code>A^k</code> multiplica la matriz por
+              sí misma <code>k</code> veces y cuenta cuántas rutas de longitud exacta <code>k</code> conectan cada par de
+              nodos. En el ejemplo de cuatro ciudades, <code>A[1][2] = 1</code> señala una conexión directa, mientras que
+              <code>(A^2)[1][3]</code> informa cuántos trayectos de dos saltos llegan desde la ciudad 1 hasta la 3.
+            </p>
+            <ul class="feature-list">
+              <li><code>k = 1</code>: conexiones directas registradas en la matriz original.</li>
+              <li><code>k = 2</code>: rutas que atraviesan exactamente un nodo intermedio.</li>
+              <li><code>k = 3</code> o más: secuencias de mayor longitud que combinan múltiples enlaces.</li>
+            </ul>
+          </article>
+          <article class="info-card">
+            <h3>Relación con algoritmos</h3>
+            <p>
+              El cálculo de <code>A^k</code> conecta álgebra lineal y teoría de grafos. Al elevar la matriz se obtiene
+              información sobre la conectividad global del mapa, la cantidad de alternativas entre nodos y la redundancia
+              de la red.
+            </p>
+            <ul class="feature-list">
+              <li>
+                Los elementos no nulos de <code>A^k</code> confirman la existencia de al menos un recorrido de longitud
+                <code>k</code>.
+              </li>
+              <li>
+                La suma por filas o columnas de <code>A^k</code> mide cuántas rutas parten o llegan a un nodo con esa
+                longitud.
+              </li>
+              <li>
+                El crecimiento de los valores ayuda a detectar la propagación de señales o mensajes en redes densas.
+              </li>
+            </ul>
+          </article>
+        </div>
+        <div class="code-cards">
+          <article class="code-card">
+            <h3>Update ponderado</h3>
+            <pre><code>// Registrar una arista dirigida u → v
+matriz[u][v] = costo;
+matriz[v][u] = grafoNoDirigido ? costo : 0;</code></pre>
+            <p class="muted">
+              Los pesos pueden ser distancias, latencias o capacidades. Con matrices densas es fácil incorporar nuevas
+              dimensiones (tiempo, seguridad, etc.) duplicando capas.
+            </p>
+          </article>
+          <article class="code-card">
+            <h3>Tránsito con Dijkstra</h3>
+            <pre><code>for cada vecino v:
+  if dist[u] + matriz[u][v] &lt; dist[v]:
+    dist[v] = dist[u] + matriz[u][v]
+    actualizar prioridad de v</code></pre>
+            <p class="muted">
+              La matriz permite recuperar el peso de cualquier arista de forma inmediata al relajar distancias, clave en
+              algoritmos de rutas óptimas.
+            </p>
+          </article>
+        </div>
+        <p class="section__body">
+          La potencia de las matrices de adyacencia se multiplica mediante operaciones matriciales: el elemento
+          <code>(A^k)[i][j]</code> revela cuántos caminos de longitud <em>k</em> conectan el nodo <em>i</em> con el nodo
+          <em>j</em>, sin recorrer explícitamente todas las rutas.
+        </p>
+      </section>
+    </main>
+
+    <script src="dist/matrix-demo.js" type="module"></script>
+  </body>
+</html>
+
